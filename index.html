@@ -1,192 +1,321 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-    <meta name="description" content="Academic Webpage" />
-    <meta name="author" content="senli1073" />
-    <title id="title"></title>
-
-    <!-- Icon -->
-    <link rel="icon" type="image/x-icon" href="static/assets/favicon.ico" />
-
-    <!-- Bootstrap icons-->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css" rel="stylesheet" />
-
-    <!-- Google fonts-->
-    <link rel="preconnect" href="https://fonts.gstatic.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,600;1,600&amp;display=swap"
-        rel="stylesheet" />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Mulish:ital,wght@0,300;0,500;0,600;0,700;1,300;1,500;1,600;1,700&amp;display=swap"
-        rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;1,400&amp;display=swap"
-        rel="stylesheet" />
-
-    <!-- Core theme CSS (includes Bootstrap)-->
-    <link type="text/css" href="static/css/styles.css" rel="stylesheet" />
-    <link type="text/css" href="static/css/main.css" rel="stylesheet" />
-
-    <!-- Bootstrap core JS-->
-    <script type="text/javascript" src="static/js/bootstrap.bundle.min.js"></script>
-
-    <!-- For Compatability -->
-    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-    
-    <!-- Markdown -->
-    <script type="text/javascript" src="static/js/marked.min.js"></script>
-
-    <!-- Mathematics -->
-    <script>
-        // See https://docs.mathjax.org/en/latest/index.html for more details.
-        MathJax = {
-            tex: {
-                packages: {},              // extensions to use
-                inlineMath: [              // start/end delimiter pairs for in-line math
-                    ['$', '$'],
-                    ['\\(', '\\)']
-                ],
-                displayMath: [             // start/end delimiter pairs for display math
-                    ['$$', '$$'],
-                    ['\\[', '\\]']
-                ],
-                processEscapes: false,      // use \$ to produce a literal dollar sign
-                processEnvironments: true, // process \begin{xxx}...\end{xxx} outside math mode
-                processRefs: true,         // process \ref{...} outside of math mode
-                digits: /^(?:[0-9]+(?:\{,\}[0-9]{3})*(?:\.[0-9]*)?|\.[0-9]+)/,    // pattern for recognizing numbers
-                tags: 'all',              // or 'ams' or 'all'
-                tagSide: 'right',          // side for \tag macros
-                tagIndent: '0.8em',        // amount to indent tags
-                useLabelIds: true,         // use label name rather than tag for ids
-                maxMacros: 10000,          // maximum number of macro substitutions per expression
-                maxBuffer: 5 * 1024,       // maximum size for the internal TeX string (5K)
-                // baseURL:                   // URL for use with links to tags (when there is a <base> tag in effect)
-                // (document.getElementsByTagName('base').length === 0) ? '' : String(document.location).replace(/#.*$/, ''),
-                formatError:               // function called when TeX syntax errors occur
-                    (jax, err) => jax.formatError(err)
-            }
-        };
-    </script>
-    <script type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
-    <script type="text/javascript" id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-    
-    <!-- Core JS-->
-    <script type="text/javascript" src="static/js/scripts.js"></script>
-    <script type="text/javascript" src="static/js/js-yaml.min.js"></script>
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142842">
+  <meta name="description" content="Jinhui Ouyang, PhD student in Informatics at the University of Illinois Urbana-Champaign. Research in human–AI interaction, multimodal human sensing, and ubiquitous computing.">
+  <title>Jinhui Ouyang | Informatics · UIUC</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23142842'/%3E%3Ctext x='32' y='44' font-family='Georgia' font-size='40' text-anchor='middle' fill='%23ef995b'%3EJ%3C/text%3E%3C/svg%3E">
+  <style>
+    :root { --navy:#142842; --navy-light:#203a57; --orange:#c15b25; --accent:#f1a16a; --ink:#192b40; --muted:#596775; --line:#dce1e5; --paper:#faf9f6; --white:#fff; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; scroll-padding-top:85px; }
+    body { margin:0; color:var(--ink); background:var(--white); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; line-height:1.65; -webkit-font-smoothing:antialiased; }
+    a { color:inherit; text-underline-offset:4px; }
+    a, button, summary { -webkit-tap-highlight-color:transparent; }
+    a:focus-visible, button:focus-visible, summary:focus-visible { outline:3px solid var(--orange); outline-offset:5px; }
+    .wrap { width:min(1100px,calc(100% - 80px)); margin-inline:auto; }
+    .skip { position:absolute; top:-100px; z-index:20; background:white; padding:10px; }
+    .skip:focus { top:10px; }
+    header { height:78px; background:rgba(255,255,255,.98); position:sticky; top:0; z-index:10; border-bottom:1px solid #edf0f1; }
+    .nav { height:100%; display:flex; align-items:center; justify-content:space-between; gap:24px; }
+    .wordmark { font-family:Georgia,"Times New Roman",serif; font-size:23px; letter-spacing:-.7px; text-decoration:none; white-space:nowrap; }
+    .wordmark span { color:var(--orange); }
+    nav { display:flex; gap:30px; font-size:13px; font-weight:500; }
+    nav a { text-decoration:none; position:relative; padding:9px 0; }
+    nav a::after { content:""; position:absolute; bottom:3px; left:0; width:0; height:2px; background:var(--orange); transition:width .2s; }
+    nav a:hover::after, nav a[aria-current="location"]::after { width:100%; }
+    .hero { background:var(--navy); color:white; position:relative; overflow:hidden; padding:0; }
+    .hero::after { content:""; height:3px; width:80px; background:var(--accent); position:absolute; bottom:0; left:max(40px,calc((100% - 1100px) / 2)); }
+    .hero-grid { display:grid; grid-template-columns:minmax(0,1fr) 265px; gap:110px; align-items:center; padding-block:66px 68px; }
+    .eyebrow { font-size:11px; font-weight:650; letter-spacing:2px; text-transform:uppercase; color:var(--orange); margin:0 0 15px; }
+    .hero .eyebrow { color:var(--accent); display:flex; align-items:center; gap:10px; }
+    .hero .eyebrow::before { content:""; width:24px; height:1px; background:var(--accent); }
+    h1 { font-family:Georgia,"Times New Roman",serif; font-size:clamp(43px,5vw,63px); font-weight:400; line-height:1.12; letter-spacing:-1.9px; margin:0 0 19px; }
+    .role { font-size:19px; font-weight:500; margin:0 0 2px; }
+    .affiliation { color:#c9d4e0; font-size:15px; margin:0; }
+    .hero-bio { color:#d3dce5; font-size:16px; line-height:1.8; max-width:565px; margin:25px 0 27px; }
+    .hero-links { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+    .button { min-height:45px; display:inline-flex; align-items:center; justify-content:center; gap:23px; padding:10px 17px; border-radius:3px; text-decoration:none; font-size:12px; font-weight:650; }
+    .button.primary { background:var(--accent); color:var(--navy); }
+    .button.secondary { border:1px solid #627085; color:white; }
+    .button:hover { filter:brightness(1.09); }
+    .portrait { margin:0; position:relative; }
+    .portrait-frame { width:246px; height:282px; border-radius:5px; overflow:hidden; position:relative; z-index:1; background:#3c627f; }
+    .portrait img { width:100%; height:100%; object-fit:cover; object-position:50% 26%; transform:scale(1.5); transform-origin:50% 27%; display:block; }
+    .portrait::before { content:""; position:absolute; top:14px; left:14px; width:244px; height:280px; border:1px solid #bd875e; border-radius:5px; }
+    figcaption { color:#bfcbd7; font-size:11px; letter-spacing:.2px; display:flex; align-items:center; gap:6px; margin:27px 0 0; }
+    svg { width:18px; height:18px; flex-shrink:0; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+    figcaption svg { width:14px; height:14px; color:var(--accent); }
+    section { padding-block:53px 55px; scroll-margin-top:0; }
+    .section-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:24px; margin-bottom:30px; }
+    .section-heading .eyebrow { margin-bottom:7px; font-size:10px; letter-spacing:1.9px; }
+    h2 { font-family:Georgia,"Times New Roman",serif; font-weight:400; font-size:31px; letter-spacing:-.7px; line-height:1.2; margin:0; }
+    .section-note { color:var(--muted); font-size:12px; margin:0 0 3px; }
+    .research-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:36px; }
+    .research-item { padding-right:26px; border-right:1px solid var(--line); }
+    .research-item:last-child { border:0; padding:0; }
+    .research-item svg { width:24px; height:24px; color:var(--orange); margin-bottom:11px; }
+    h3 { font-weight:600; font-size:15px; line-height:1.5; margin:0 0 8px; }
+    .research-item p { color:var(--muted); font-size:13px; line-height:1.8; margin:0; }
+    .publications { background:var(--paper); border-top:1px solid #eee; border-bottom:1px solid #eee; }
+    .text-link { color:var(--orange); font-size:12px; font-weight:600; text-decoration:none; white-space:nowrap; }
+    .text-link:hover { text-decoration:underline; }
+    .pub-list { border-top:1px solid var(--line); }
+    .pub { display:grid; grid-template-columns:80px minmax(0,1fr) 67px; gap:22px; padding-block:25px; border-bottom:1px solid var(--line); }
+    .pub:last-child { border-bottom:0; padding-bottom:0; }
+    .pub-year { font-size:13px; color:var(--muted); padding-top:3px; }
+    .pub h3 { font-size:16px; line-height:1.5; font-weight:600; margin-bottom:7px; max-width:810px; }
+    .pub h3 a { text-decoration:none; }
+    .pub h3 a:hover { color:var(--orange); }
+    .authors { font-size:12px; color:var(--muted); margin:0 0 5px; line-height:1.85; }
+    .authors strong { color:var(--ink); font-weight:600; }
+    .venue { font-size:11px; color:var(--muted); margin:0; }
+    .venue b { color:var(--orange); font-weight:650; }
+    .paper-link { text-align:right; font-size:12px; text-decoration:none; color:var(--orange); align-self:start; margin-top:4px; white-space:nowrap; }
+    .paper-link:hover { text-decoration:underline; }
+    details { margin-top:8px; font-size:12px; }
+    summary { display:inline-flex; gap:6px; align-items:center; cursor:pointer; color:var(--muted); list-style:none; user-select:none; }
+    summary::-webkit-details-marker { display:none; }
+    summary::after { content:"+"; font-size:15px; line-height:1; }
+    details[open] summary::after { content:"−"; }
+    details p { max-width:760px; color:var(--muted); margin:8px 0 0; line-height:1.8; }
+    .background-grid { display:grid; grid-template-columns:1.1fr 1fr; gap:96px; }
+    .minor-heading { font-size:11px; letter-spacing:1.4px; text-transform:uppercase; color:var(--muted); margin-bottom:19px; font-weight:600; }
+    .edu { display:grid; grid-template-columns:92px 1fr; gap:16px; margin-top:20px; }
+    .edu:first-of-type { margin-top:0; }
+    .period { font-size:11px; color:var(--muted); padding-top:3px; }
+    .edu h3 { font-size:13px; margin-bottom:1px; }
+    .edu p { font-size:12px; color:var(--muted); margin:0; line-height:1.7; }
+    .current { position:relative; }
+    .current::before { content:""; position:absolute; width:5px; height:5px; border-radius:50%; background:var(--orange); left:-15px; top:9px; }
+    .experience { border-left:1px solid var(--line); padding-left:28px; }
+    .experience p { font-size:13px; color:var(--muted); line-height:1.9; margin:15px 0 0; }
+    .experience strong { font-weight:500; color:var(--ink); }
+    .contact { padding-block:34px; background:var(--navy); color:#fff; }
+    .contact-inner { display:flex; align-items:center; justify-content:space-between; gap:30px; }
+    .contact .eyebrow { color:var(--accent); font-size:10px; margin-bottom:6px; }
+    .contact h2 { font-size:26px; }
+    .email { color:#fff; text-decoration:none; font-size:17px; display:inline-flex; align-items:center; gap:13px; border-bottom:1px solid #758295; padding-bottom:5px; }
+    .email:hover { color:var(--accent); }
+    .contact small { display:block; font-size:10px; color:#c2cbd6; margin-top:9px; }
+    footer { padding-block:22px; color:var(--muted); font-size:10px; }
+    .footer-inner { display:flex; justify-content:space-between; gap:20px; }
+    .footer-links { display:flex; gap:20px; }
+    footer a { text-decoration:none; }
+    footer a:hover { color:var(--orange); }
+    @media (max-width:900px) {
+      .wrap { width:calc(100% - 56px); }
+      .hero-grid { grid-template-columns:minmax(0,1fr) 220px; gap:40px; padding-block:50px; }
+      .portrait-frame { width:210px; height:250px; }
+      .portrait::before { width:208px; height:248px; }
+      h1 { font-size:47px; }
+      .hero-bio { font-size:14px; }
+      .role { font-size:17px; }
+      .affiliation { font-size:13px; }
+      .research-grid { gap:22px; }
+      .research-item { padding-right:18px; }
+      .background-grid { gap:40px; }
+      nav { gap:20px; }
+      .hero::after { left:28px; }
+    }
+    @media (max-width:620px) {
+      .wrap { width:calc(100% - 40px); }
+      header { height:auto; }
+      .nav { flex-direction:column; gap:4px; padding-block:12px 8px; }
+      .wordmark { font-size:20px; }
+      nav { gap:14px; font-size:10px; }
+      nav a { padding-block:5px; }
+      html { scroll-padding-top:103px; }
+      .hero-grid { grid-template-columns:1fr; gap:30px; padding-block:33px 40px; }
+      .hero-copy { order:2; }
+      .portrait { order:1; width:106px; }
+      .portrait-frame { width:96px; height:108px; border-radius:4px; }
+      .portrait::before { width:94px; height:106px; top:7px; left:7px; }
+      figcaption { display:none; }
+      .hero .eyebrow { font-size:9px; letter-spacing:1.5px; }
+      h1 { font-size:43px; margin-bottom:15px; }
+      .role { font-size:17px; }
+      .hero-bio { margin-block:20px 23px; font-size:14px; }
+      .hero-links { gap:9px; }
+      .button { font-size:11px; gap:13px; padding:10px 12px; }
+      .hero::after { left:20px; }
+      section { padding-block:38px; }
+      h2 { font-size:27px; }
+      .section-heading { gap:15px; flex-wrap:wrap; margin-bottom:25px; }
+      .section-note { font-size:11px; }
+      .research-grid { grid-template-columns:1fr; gap:23px; }
+      .research-item { border-right:0; border-bottom:1px solid var(--line); padding:0 0 23px 40px; position:relative; }
+      .research-item:last-child { padding-left:40px; }
+      .research-item svg { position:absolute; left:0; top:1px; }
+      .research-item p { font-size:12px; }
+      .research-item h3 { margin-bottom:5px; }
+      .pub { grid-template-columns:1fr auto; gap:3px 13px; padding-block:23px; }
+      .pub-year { grid-column:1; font-size:11px; margin-bottom:5px; }
+      .pub-main { grid-column:1 / -1; grid-row:2; }
+      .paper-link { grid-column:2; grid-row:1; font-size:11px; margin-top:2px; }
+      .pub h3 { font-size:14px; }
+      .authors { font-size:11px; }
+      .venue { font-size:10px; }
+      .background-grid { grid-template-columns:1fr; gap:30px; }
+      .experience { border-left:0; border-top:1px solid var(--line); padding:26px 0 0; }
+      .edu { grid-template-columns:82px 1fr; gap:11px; }
+      .current::before { left:-10px; width:4px; height:4px; }
+      .contact-inner { align-items:flex-start; flex-direction:column; gap:22px; }
+      .email { font-size:16px; }
+      .footer-inner { flex-direction:column; gap:10px; }
+    }
+    @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } * { transition:none!important; } }
+    @media print { header { position:static; } .hero, .contact { print-color-adjust:exact; -webkit-print-color-adjust:exact; } .button { display:none; } section { break-inside:avoid; } .pub { break-inside:avoid; } }
+  </style>
 </head>
-
-<body id="page-top">
-    <!-- Navigation-->
-    <nav class="header navbar navbar-expand-lg navbar-light fixed-top shadow-sm" id="mainNav">
-        <div class="container px-5">
-            <a id="page-top-title" class="navbar-brand fw-bold" href="#page-top"></a>
-            <!-- <a href="#page-top"><img src="static/assets/img/CUMT_LOGO.svg" style="width: 11rem;"></a> -->
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive"
-                aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
-                MENU
-                <i class="bi-list"></i>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarResponsive">
-                <ul class="navbar-nav ms-auto me-4 my-3 my-lg-0">
-                    <li class="nav-item">
-                        <a class="nav-link me-lg-3" href="#page-top">HOME</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link me-lg-3" href="#publications">PUBLICATIONS</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link me-lg-3" href="#experience">EXPERIENCE</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link me-lg-3" href="#awards">AWARDS</a>
-                    </li>
-
-                </ul>
-            </div>
-        </div>
-    </nav>
-
-    <!-- Top Section -->
-    <section class="top-section">
-        <div class="top-section-content">
-            <div class="container px-5">
-                <h2 id="top-section-bg-text" class="text-white display-3 lh-1 font-alt"></h2>
-            </div>
-        </div>
-    </section>
-    <!-- Top Section -->
-
-    <!-- Photo -->
-    <div class="container px-5">
-        <div id="avatar">
-            <img class="shadow" src="static/assets/img/photo.png">
-        </div>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="wrap nav">
+      <a class="wordmark" href="#top" aria-label="Jinhui Ouyang, back to top">Jinhui Ouyang<span>.</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#about" aria-current="location">About</a>
+        <a href="#research">Research</a>
+        <a href="#publications">Publications</a>
+        <a href="#background">Background</a>
+        <a href="#contact">Contact</a>
+      </nav>
     </div>
-    <!-- Photo -->
-    
-    <!-- Home -->
-    <section class="bg-gradient-primary-to-secondary-light mt5 md5" id="home">
-        <div class="container px-5">
-            <header>
-                <h2 id="home-subtitle"> </h2>
-                <!-- <span class="bi bi-list"></span> -->
-            </header>
-            <div class="main-body" id="home-md"></div>
+  </header>
+  <main id="main">
+    <section class="hero" id="about" aria-labelledby="name">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Informatics · Illinois</p>
+          <h1 id="name">Jinhui Ouyang</h1>
+          <p class="role">PhD Student in Informatics</p>
+          <p class="affiliation">University of Illinois Urbana-Champaign (UIUC)</p>
+          <p class="hero-bio">I study how people interact with intelligent systems. My interests connect human–AI interaction, multimodal human sensing, and ubiquitous computing, with work spanning brain–computer interfaces, collaborative design, and extended reality.</p>
+          <div class="hero-links">
+            <a class="button primary" href="#publications">Selected publications <span aria-hidden="true">↓</span></a>
+            <a class="button secondary" href="https://scholar.google.com/citations?user=wyXKycAAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer">Google Scholar <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
+        <figure class="portrait">
+          <div class="portrait-frame"><img src="static/assets/img/jinhui-ouyang-portrait.png" width="1043" height="1288" alt="Jinhui Ouyang by the ocean" fetchpriority="high"></div>
+          <figcaption><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg> Urbana-Champaign, Illinois</figcaption>
+        </figure>
+      </div>
     </section>
-    <!-- Home -->
-
-    <!-- Publications -->
-    <section class="bg-gradient-primary-to-secondary-gray mt5 md5" id="publications">
-        <div class="container px-5">
-            <header>
-                <h2 id="publications-subtitle"><i class="bi bi-file-text-fill"></i>&nbsp;PUBLICATIONS</h2>
-            </header>
-            <div class="main-body" id="publications-md"></div>
-
+    <section id="research" aria-labelledby="research-title">
+      <div class="wrap">
+        <div class="section-heading"><div><p class="eyebrow">01 / Research</p><h2 id="research-title">People, sensing &amp; intelligent systems</h2></div></div>
+        <div class="research-grid">
+          <article class="research-item">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="6" r="3"/><path d="M2 19v-3a5 5 0 0 1 10 0v3M16 4h6v6h-6zM15 15h7M18 12v6"/></svg>
+            <h3>Human–AI Interaction</h3><p>Human-centered AI and collaborative interfaces that support creativity, understanding, and human agency.</p>
+          </article>
+          <article class="research-item">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-8 5 16 3-8h5"/></svg>
+            <h3>Multimodal Human Sensing</h3><p>EEG-based interaction and physiological computing to connect human intentions with adaptive systems.</p>
+          </article>
+          <article class="research-item">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="m3 13 5-3 4 3 4-3 5 3M8 18v3M16 18v3"/></svg>
+            <h3>XR &amp; Ubiquitous Computing</h3><p>Intelligent experiences across physical and virtual environments, from rehabilitation to urban systems.</p>
+          </article>
         </div>
+      </div>
     </section>
-    <!-- Publications  -->
-
-<!-- Experience -->
-    <section class="bg-gradient-primary-to-secondary-light mt5 md5" id="experience">
-        <div class="container px-5">
-            <header>
-                <h2 id="experience-subtitle"><i class="bi bi-briefcase-fill"></i>&nbsp;EXPERIENCE</h2>
-            </header>
-            <div class="main-body" id="experience-md"></div>
-
-        </div>
-    </section>
-    <!-- Experience  -->
-
-    <!-- Awards -->
-    <section class="bg-gradient-primary-to-secondary-gray mt5 md5" id="awards">
-        <div class="container px-5">
-            <header>
-                <h2 id="awards-subtitle"><i class="bi bi-award-fill"></i>AWARDS </h2>
-            </header>
-            <div class="main-body" id="awards-md"></div>
-
-        </div>
-    </section>
-    <!-- Awards -->
-
-
-    <!-- Footer-->
-    <footer class="bg-bottom text-center py-5">
-        <div class="container px-5">
-            <div class="text-white-50 small">
-                <div id="copyright-text" class="mb-2"></div>
-                <a id="github-link" href="https://github.com/senli1073">Github</a>
-                <span class="mx-1">&middot;</span>
-                <a id="license-link" href="https://github.com/senli1073/senli1073.github.io/blob/main/LICENSE">License</a>
+    <section class="publications" id="publications" aria-labelledby="pub-title">
+      <div class="wrap">
+        <div class="section-heading"><div><p class="eyebrow">02 / Selected work</p><h2 id="pub-title">Selected publications</h2></div><a class="text-link" href="https://dblp.org/pid/328/9103.html" target="_blank" rel="noopener noreferrer">Full bibliography on DBLP <span aria-hidden="true">↗</span></a></div>
+        <div class="pub-list">
+          <article class="pub">
+            <div class="pub-year">2025</div>
+            <div class="pub-main">
+              <h3><a href="https://doi.org/10.1145/3770642" target="_blank" rel="noopener noreferrer">Toward Designing Motor Imagery-driven Hand Redirection in Virtual Reality for Upper Limb Rehabilitation</a></h3>
+              <p class="authors">Peixuan Xiong, <strong>Jinhui Ouyang</strong>, Zhiqing Wu, Yukai Zhang, Xian Li, Chen Gong, Yuling Wang, Mingming Fan</p>
+              <p class="venue"><b>ACM IMWUT</b> · Vol. 9, No. 4, Article 224 · 2025</p>
+              <details><summary>Research focus</summary><p>Combining motor imagery and virtual hand redirection to support active engagement in upper limb rehabilitation.</p></details>
             </div>
+            <a class="paper-link" href="https://doi.org/10.1145/3770642" target="_blank" rel="noopener noreferrer" aria-label="Read the motor imagery and rehabilitation paper">Paper ↗</a>
+          </article>
+          <article class="pub">
+            <div class="pub-year">2025</div>
+            <div class="pub-main">
+              <h3><a href="https://doi.org/10.1145/3749542" target="_blank" rel="noopener noreferrer">DynaGraph: Towards Dynamic Graph Learning for Multi-scale Traffic Generation with Spatial-temporal Agent Framework</a></h3>
+              <p class="authors"><strong>Jinhui Ouyang</strong>, Yijie Zhu, Hanhui Deng, Jialyu He, Di Wu</p>
+              <p class="venue"><b>ACM IMWUT</b> · Vol. 9, No. 3, Article 120 · 2025</p>
+              <details><summary>Research focus</summary><p>Dynamic graph learning and a spatial-temporal agent framework for traffic generation across multiple scales.</p></details>
+            </div>
+            <a class="paper-link" href="https://doi.org/10.1145/3749542" target="_blank" rel="noopener noreferrer" aria-label="Read the DynaGraph paper">Paper ↗</a>
+          </article>
+          <article class="pub">
+            <div class="pub-year">2024</div>
+            <div class="pub-main">
+              <h3><a href="https://doi.org/10.1109/TMC.2024.3446829" target="_blank" rel="noopener noreferrer">NeuroBCI: Multi-Brain to Multi-Robot Interaction Through EEG-Adaptive Neural Networks and Semantic Communications</a></h3>
+              <p class="authors"><strong>Jinhui Ouyang</strong>, Mingzhu Wu, Xinglin Li, Hanhui Deng, Zhanpeng Jin, Di Wu</p>
+              <p class="venue"><b>IEEE Transactions on Mobile Computing</b> · Vol. 23, No. 12, pp. 14622–14637 · 2024</p>
+              <details><summary>Research focus</summary><p>A multi-user brain–robot interaction system integrating EEG sensing, adaptive neural networks, and semantic communications.</p></details>
+            </div>
+            <a class="paper-link" href="https://doi.org/10.1109/TMC.2024.3446829" target="_blank" rel="noopener noreferrer" aria-label="Read the NeuroBCI paper">Paper ↗</a>
+          </article>
+          <article class="pub">
+            <div class="pub-year">2024</div>
+            <div class="pub-main">
+              <h3><a href="https://doi.org/10.1145/3643542" target="_blank" rel="noopener noreferrer">CrossGAI: A Cross-Device Generative AI Framework for Collaborative Fashion Design</a></h3>
+              <p class="authors">Hanhui Deng, Jianan Jiang, Zhiwang Yu, <strong>Jinhui Ouyang</strong>, Di Wu</p>
+              <p class="venue"><b>ACM IMWUT</b> · Vol. 8, No. 1, Article 35 · 2024</p>
+              <details><summary>Research focus</summary><p>Generative AI assistance for designers collaborating across devices, including sketch retrieval, generation, and image synthesis.</p></details>
+            </div>
+            <a class="paper-link" href="https://doi.org/10.1145/3643542" target="_blank" rel="noopener noreferrer" aria-label="Read the CrossGAI paper">Paper ↗</a>
+          </article>
         </div>
-    </footer>
-
+      </div>
+    </section>
+    <section id="background" aria-labelledby="background-title">
+      <div class="wrap">
+        <div class="section-heading"><div><p class="eyebrow">03 / Background</p><h2 id="background-title">Academic journey</h2></div></div>
+        <div class="background-grid">
+          <div>
+            <div class="minor-heading">Education</div>
+            <div class="edu"><div class="period">2026–Present</div><div class="current"><h3>University of Illinois Urbana-Champaign</h3><p>PhD Student in Informatics</p></div></div>
+            <div class="edu"><div class="period">2021–2024</div><div><h3>Hunan University</h3><p>M.S. in Industrial Engineering<br>Data Intelligence and Service Design</p></div></div>
+            <div class="edu"><div class="period">2017–2021</div><div><h3>Hunan University</h3><p>B.E. in Mechanical Engineering<br>Vehicle Engineering</p></div></div>
+          </div>
+          <div class="experience">
+            <div class="minor-heading">Research experience</div>
+            <h3>Hong Kong University of Science and Technology (Guangzhou)</h3>
+            <p>Research Assistant · June–December 2024</p>
+            <p>Worked on <strong>brain–computer interfaces and virtual reality for stroke rehabilitation</strong>, connecting physiological sensing with interactive systems.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="wrap contact-inner">
+        <div><p class="eyebrow">04 / Get in touch</p><h2 id="contact-title">Let’s connect.</h2></div>
+        <div><a class="email" href="mailto:jinhuio2@illinois.edu">jinhuio2@illinois.edu <span aria-hidden="true">↗</span></a><small>Human–AI interaction · BCI · Ubiquitous computing</small></div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap footer-inner"><span>© 2026 Jinhui Ouyang</span><div class="footer-links"><a href="https://scholar.google.com/citations?user=wyXKycAAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer">Google Scholar ↗</a><a href="https://github.com/re-plicate" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="#top">Back to top ↑</a></div></div></footer>
+  <script>
+    const navigation = [...document.querySelectorAll('nav a')];
+    const sections = [...document.querySelectorAll('main > section')];
+    let pending = false;
+    function updateNavigation() {
+      const offset = document.querySelector('header').getBoundingClientRect().height + 45;
+      let current = sections[0].id;
+      sections.forEach(section => { if (section.getBoundingClientRect().top <= offset) current = section.id; });
+      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 3) current = sections.at(-1).id;
+      navigation.forEach(link => {
+        if (link.hash === '#' + current) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+      pending = false;
+    }
+    function scheduleNavigation() { if (!pending) { pending = true; requestAnimationFrame(updateNavigation); } }
+    window.addEventListener('scroll', scheduleNavigation, {passive:true});
+    window.addEventListener('resize', scheduleNavigation);
+    updateNavigation();
+  </script>
 </body>
-
 </html>
