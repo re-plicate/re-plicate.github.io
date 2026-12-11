@@ -21,8 +21,7 @@
       <button type="button" data-view="bow" aria-pressed="false">Bow</button>
       <button type="button" data-view="deck" aria-pressed="false">Deck</button>
       <button type="button" data-view="aerial" aria-pressed="false">Aerial</button>
-      <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
-      <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+      <span class="zoom"><button type="button" id="zoom-out" aria-label="Zoom out">−</button><button type="button" id="zoom-in" aria-label="Zoom in">+</button></span>
     </div>
   </header>
 
@@ -31,7 +30,8 @@
       <img src="static/voyage/still-0.jpg" alt="A ship taking shape from blueprint lines at first light" loading="lazy">
       <div class="log intro" data-from="-1" data-to="0.3">
         <h1>The Voyage</h1>
-        <p class="hint live-only">Scroll to sail. Drag to look around.</p>
+        <p class="hint live-only mouse-only">Scroll to sail. Drag to look around.</p>
+        <p class="hint live-only touch-only">Slide the boat to sail.</p>
       </div>
     </section>
 
@@ -96,6 +96,8 @@
     <p id="card-text"></p>
     <a id="card-link" hidden></a>
   </aside>
+
+  <p id="tip" class="touch-only" role="status">Drag to look around. Pinch to come closer.</p>
 
   <footer class="live-only">
     <nav id="chart" aria-label="Chapters">

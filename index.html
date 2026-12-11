@@ -361,7 +361,7 @@
       new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); frame?.contentWindow.postMessage(seen ? 'voyage-run' : 'voyage-rest', location.origin); }, { threshold: .15 }).observe(box);
       function explore(e) {
         const url = 'voyage.html?live&from=' + place();
-        if (box.clientWidth < 700) { e.preventDefault(); location.href = url; return; }      // small screens get the full page
+        if (box.clientWidth < 700 || matchMedia('(pointer:coarse)').matches) { e.preventDefault(); location.href = url; return; }      // phones and tablets get the full page
         if (e.metaKey || e.ctrlKey) return; e.preventDefault(); if (frame) return;
         film.pause(); frame = document.createElement('iframe'); frame.title = 'The Voyage, interactive 3D scene'; frame.src = url + '&embed'; film.after(frame);
         go.textContent = 'Loading 3D…'; toggle.hidden = true;

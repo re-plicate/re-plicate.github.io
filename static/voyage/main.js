@@ -40,6 +40,8 @@ const HOLD = [0, 1.5, 2.72, 3.84, 4.6, 5.5, 6.74, 7.6];
 const root = document.documentElement, canvas = $('#sea');
 const coarse = matchMedia('(pointer:coarse)').matches, low = coarse || innerWidth < 760 || new URLSearchParams(location.search).has('low');
 const still = new URLSearchParams(location.search).has('still'), embed = new URLSearchParams(location.search).has('embed');
+// on phones and tablets every gesture on the scene belongs to the camera, so the page itself never scrolls
+const touch = coarse && !embed; if (touch) root.classList.add('touch');
 let renderer;
 try { renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: still }); } catch { renderer = null; }
 
@@ -47,7 +49,7 @@ export async function start() {
   if (!renderer) throw new Error('WebGL is not available');
   const tick = () => new Promise(r => setTimeout(r, 16)), load = (t, f) => { $('#load-bar').style.transform = `scaleX(${f})`; $('#load-text').textContent = t; return tick(); };
   renderer.toneMapping = T.NoToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.setClearColor(0, 0);
-  const dprMax = Math.min(devicePixelRatio || 1, low ? 1.4 : 1.6); let dpr = Math.min(dprMax, low ? 1.25 : 1.4);
+  const phone = Math.min(screen.width, screen.height) < 600 && coarse, dprMax = Math.min(devicePixelRatio || 1, phone ? 2 : low ? 1.4 : 1.6); let dpr = Math.min(dprMax, phone ? 1.6 : low ? 1.25 : 1.4);
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(38, 1, .5, 9000); camera.layers.enable(1);
   scene.fog = new T.FogExp2(0xffffff, .0009);
 
@@ -80,43 +82,75 @@ void main(){ vec3 c=max(texture2D(tDiffuse,q).rgb,0.)*uExp; vec2 v=q-.5; c*=1.-u
  c+=(fract(sin(dot(gl_FragCoord.xy+uT,vec2(12.9898,78.233)))*43758.5453)-.5)/255.*1.5; gl_FragColor=vec4(c,1.); }` })); composer.addPass(grade);
 
   let W = 0, H = 0;
+  function fit() { if (W !== (canvas.clientWidth || innerWidth) || H !== (canvas.clientHeight || innerHeight)) resize(); else measure(); }   // Safari reports a resize whenever its toolbar moves
   function resize() {
-    W = innerWidth; H = canvas.clientHeight || innerHeight; renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); composer.setPixelRatio(dpr); composer.setSize(W, H); bloom.setSize(W * dpr * .5, H * dpr * .5);
+    W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight; renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); composer.setPixelRatio(dpr); composer.setSize(W, H); bloom.setSize(W * dpr * .5, H * dpr * .5);
     mirror.size(W * dpr * .5, H * dpr * .5); camera.aspect = W / H; S.RES.value.set(W, H); halos.mat.uniforms.uH.value = H * dpr; ghostM.u.uH.value = ghostF.u.uH.value = steam.smoke.u.uH.value = H * dpr; measure();
   }
 
   /* ---------- scroll ---------- */
-  const sections = $$('.chapter'); let tops = [], totalP = 0;
-  function measure() { tops = sections.map(s => [s.offsetTop, s.offsetHeight]); }
+  const sections = $$('.chapter'); let tops = [], vy = 0;
+  function measure() { tops = sections.map(s => [s.offsetTop, s.offsetHeight]); if (touch) vy = yAt(goal); }
   const pAt = y => { let i = 0; while (i < tops.length - 1 && y >= tops[i + 1][0]) i++; return i + clamp((y - tops[i][0]) / tops[i][1], 0, .9999); };
   const yAt = p => { const i = Math.min(tops.length - 1, Math.floor(p)); return tops[i][0] + (p - i) * tops[i][1]; };
-  let goal = 0, p = 0, jumping = false;
+  let goal = 0, p = 0, jumping = false; const END = 7.61;
+  const where = () => touch ? vy : scrollY, sail = (y, behavior = 'instant') => { if (!touch) return scrollTo({ top: y, behavior }); vy = clamp(y, 0, yAt(END)); goal = pAt(vy); };
+  // the chart puts each stop where its scene is best seen, so the little boat rests exactly on it
+  const toChart = x => { let i = 0; while (i < 6 && x >= HOLD[i + 1]) i++; return clamp((i + (x - HOLD[i]) / (HOLD[i + 1] - HOLD[i])) / 7); }, fromChart = f => { const x = clamp(f) * 7, i = Math.min(6, Math.floor(x)); return mix(HOLD[i], HOLD[i + 1], x - i); };
   const stills = new URLSearchParams(location.search).get('p');
-  addEventListener('scroll', () => { goal = pAt(scrollY); }, { passive: true });
-  async function go(i) { stopAuto(); const y = yAt(HOLD[i]); if (Math.abs(HOLD[i] - p) < .9) { scrollTo({ top: y, behavior: 'smooth' }); return; } if (jumping) return; jumping = true; root.classList.add('veil'); await new Promise(r => setTimeout(r, 420)); scrollTo({ top: y, behavior: 'instant' }); goal = p = pAt(y); cs = null; drag.az = drag.el = 0; await new Promise(r => setTimeout(r, 160)); root.classList.remove('veil'); jumping = false; }
+  if (!touch) addEventListener('scroll', () => { goal = pAt(scrollY); }, { passive: true });
+  async function go(i) { stopAuto(); const y = yAt(HOLD[i]); if (Math.abs(HOLD[i] - p) < .9) { sail(y, 'smooth'); return; } if (jumping) return; jumping = true; root.classList.add('veil'); await new Promise(r => setTimeout(r, 420)); sail(y); goal = p = pAt(y); cs = null; aim(); await new Promise(r => setTimeout(r, 160)); root.classList.remove('veil'); jumping = false; }
 
   /* ---------- controls ---------- */
-  const drag = { az: 0, el: 0, z: 1, on: false, x: 0, y: 0, vx: 0 }; let view = 'voyage', manual = null, auto = false, pinch = 0;
-  const pts = new Map();
-  canvas.addEventListener('pointerdown', e => { pts.set(e.pointerId, e); drag.on = true; drag.x = e.clientX; drag.y = e.clientY; canvas.setPointerCapture(e.pointerId); canvas.classList.add('grab'); });
-  canvas.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, e); if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); if (pinch) zoom(pinch / d); pinch = d; return; } const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; drag.az += dx * .28; drag.vx = dx * .28; drag.el = clamp(drag.el + dy * .18, -40, 70); drag.moved = p; });
-  const up = e => { pts.delete(e.pointerId); pinch = 0; if (!pts.size) { drag.on = false; canvas.classList.remove('grab'); } }; canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  const zoom = k => { drag.z = clamp(drag.z * k, .32, 2.1); };
+  const drag = { az: 0, el: 0, z: 1, px: 0, py: 0, on: false, x: 0, y: 0, vx: 0, at: 0 }; let view = 'voyage', manual = null, auto = false, pinch = null, tap = null, looked = -9, moved = false;
+  const aim = () => { drag.az = drag.el = drag.px = drag.py = drag.vx = 0; drag.z = 1; };      // back to the planned camera
+  const pts = new Map(), turn = touch ? .36 : .28, tilt = touch ? .26 : .18;
+  const hold = () => { const [a, b] = [...pts.values()]; pinch = b ? { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } : null; if (a) { drag.x = a.x; drag.y = a.y; } };
+  const onto = touch ? [canvas, $('#spots')] : [canvas], listen = (n, f) => onto.forEach(el => el.addEventListener(n, f));      // a drag may also begin on a label
+  listen('pointerdown', e => {
+    if (pts.size > 1) return; if (!pts.size) moved = false; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); drag.on = true; drag.vx = 0; hold(); if (e.target === canvas) canvas.setPointerCapture(e.pointerId); canvas.classList.add('grab');
+    if (pts.size > 1) moved = true; if (touch) tap = pts.size > 1 || e.target !== canvas ? null : { x: e.clientX, y: e.clientY, t: e.timeStamp, last: tap };
+  });
+  listen('pointermove', e => {
+    const q = pts.get(e.pointerId); if (!q) return; q.x = e.clientX; q.y = e.clientY; drag.at = e.timeStamp; if (Math.abs(q.x - drag.x) + Math.abs(q.y - drag.y) > 8) moved = true;
+    if (e.target !== canvas && !moved) return; if (tap && Math.hypot(q.x - tap.x, q.y - tap.y) > 9) { tap = null; moved = true; } if (moved) looked = t;
+    if (pinch) { const was = pinch; hold(); zoom(was.d / pinch.d); if (view === 'voyage') { const k = 2 * (cs ? cs[2] : 100) * Math.tan(camera.fov * Math.PI / 360) / H; drag.px = clamp(drag.px - (pinch.x - was.x) * k, -34, 34); drag.py = clamp(drag.py + (pinch.y - was.y) * k, -12, 22); } return; }
+    const dx = q.x - drag.x, dy = q.y - drag.y; drag.x = q.x; drag.y = q.y; drag.az += dx * turn; drag.vx = dx * turn; drag.el = clamp(drag.el + dy * tilt, -40, 70);
+  });
+  const up = e => {
+    if (!pts.delete(e.pointerId)) return; const two = !!pinch; hold(); if (two || e.timeStamp - drag.at > 70) drag.vx = 0;
+    if (!pts.size) { drag.on = false; canvas.classList.remove('grab'); }
+    // double tap: come close, or go back to the planned view
+    if (tap && e.type === 'pointerup' && e.timeStamp - tap.t < 260) { const l = tap.last; if (l && tap.t - l.t < 420 && Math.hypot(l.x - tap.x, l.y - tap.y) < 34) { if (drag.z < .8) aim(); else zoom(.5 / drag.z); tap = null; looked = t; } else tap.last = null; } else if (!pts.size) tap = null;
+  };
+  listen('pointerup', up); listen('pointercancel', up);
+  if (touch) {      // Safari would otherwise zoom or bounce the whole page
+    for (const n of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(n, e => e.preventDefault(), { passive: false });
+    document.addEventListener('touchmove', e => { if (e.cancelable && (e.touches.length > 1 || !e.target.closest?.('#card, input'))) e.preventDefault(); }, { passive: false });
+    document.addEventListener('dblclick', e => e.preventDefault());
+  }
+  const zoom = k => { drag.z = clamp(drag.z * k, touch ? .2 : .32, touch ? 1.7 : 2.1); };
   addEventListener('wheel', e => { if (!embed) stopAuto(); if (e.ctrlKey || e.shiftKey || e.altKey) { e.preventDefault(); zoom(Math.exp((e.deltaY || e.deltaX) * .004)); } }, { passive: false });
-  addEventListener('touchstart', e => { if (e.target === canvas) stopAuto(); }, { passive: true });
-  $('#zoom-in').onclick = () => zoom(.8); $('#zoom-out').onclick = () => zoom(1.25);
-  const setView = n => { view = n; drag.az = drag.el = 0; drag.z = 1; $$('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === n)); root.classList.toggle('free', n !== 'voyage'); };
+  listen('pointerdown', stopAuto);
+  $('#zoom-in').onclick = () => { zoom(touch ? .7 : .8); looked = t; }; $('#zoom-out').onclick = () => { zoom(touch ? 1 / .7 : 1.25); looked = t; };
+  const setView = n => { view = n; aim(); $$('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === n)); root.classList.toggle('free', n !== 'voyage'); };
   $$('[data-view]').forEach(b => { b.onclick = () => setView(b.dataset.view); });
   const slider = $('#hour'), clockEl = $('#clock'), autoTime = $('#time-auto');
-  slider.oninput = () => { manual = +slider.value; autoTime.hidden = false; }; autoTime.onclick = () => { manual = null; autoTime.hidden = true; slider.focus(); };
+  slider.oninput = () => { manual = +slider.value; autoTime.hidden = false; root.classList.add('own-time'); }; autoTime.onclick = () => { manual = null; autoTime.hidden = true; root.classList.remove('own-time'); slider.focus(); };
   const playB = $('#play'); function stopAuto() { if (!auto) return; auto = false; playB.setAttribute('aria-pressed', 'false'); playB.querySelector('span').textContent = 'Autopilot'; }
-  let autoY = 0; playB.onclick = () => { if (auto) return stopAuto(); if (p > 7.5) { scrollTo({ top: 0, behavior: 'instant' }); } auto = true; autoY = scrollY; playB.setAttribute('aria-pressed', 'true'); playB.querySelector('span').textContent = 'Pause'; };
-  const stops = $$('#chart button'); stops.forEach((b, i) => { b.onclick = () => go(i); });
+  let autoY = 0; playB.onclick = () => { if (auto) return stopAuto(); if (p > 7.5) sail(0); auto = true; autoY = where(); playB.setAttribute('aria-pressed', 'true'); playB.querySelector('span').textContent = 'Pause'; };
+  const stops = $$('#chart button'); stops.forEach((b, i) => { b.onclick = () => { if (!slid) go(i); }; });
+  // slide the boat along the chart
+  const chart = $('#chart'), line = $('#chart ol'); let grip = null, slid = false; const along = x => { const r = line.getBoundingClientRect(); return (x - r.left - 5) / (r.width - 10); };
+  chart.addEventListener('pointerdown', e => { if (e.button || grip) return; slid = false; grip = { id: e.pointerId, x: e.clientX, off: e.target.closest('#marker') ? toChart(p) - along(e.clientX) : 0 }; });
+  addEventListener('pointermove', e => { if (!grip || e.pointerId !== grip.id) return; if (!slid && Math.abs(e.clientX - grip.x) < 6) return; if (!slid) { slid = true; stopAuto(); root.classList.add('sliding'); chart.setPointerCapture(e.pointerId); } sail(yAt(Math.min(END, fromChart(along(e.clientX) + grip.off)))); });
+  const drop = e => { if (!grip || e.pointerId !== grip.id) return; if (!slid && e.type === 'pointerup' && chart.contains(e.target) && !e.target.closest('button')) go(Math.round(clamp(along(e.clientX)) * 7)); grip = null; root.classList.remove('sliding'); setTimeout(() => { slid = false; }, 0); };
+  addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
   addEventListener('keydown', e => { if (e.target.matches('input')) return; const i = Math.floor(p + .02); if (e.key === 'ArrowRight') { e.preventDefault(); go(Math.min(7, i + 1)); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(Math.max(0, i - 1)); } if (e.key === 'Escape') closeCard(); });
 
   /* ---------- notes attached to things in the scene ---------- */
   const logs = $$('.log').map(el => ({ el, a: +el.dataset.from, b: +el.dataset.to }));
-  logs.forEach(l => l.el.addEventListener('focusin', () => { if (!l.el.classList.contains('on')) scrollTo({ top: yAt((l.a + l.b) / 2), behavior: 'instant' }); }));
+  logs.forEach(l => l.el.addEventListener('focusin', () => { if (!l.el.classList.contains('on')) sail(yAt((l.a + l.b) / 2)); }));
   const card = $('#card'); let opener = null;
   function openCard(id, from) { const c = CARDS[id]; opener = from; $('#card-kind').textContent = c.kind; $('#card-title').textContent = c.title; $('#card-text').textContent = c.text; const a = $('#card-link'); a.hidden = !c.link; if (c.link) { a.href = c.link; a.textContent = c.cta || 'Read the paper ↗'; } card.hidden = false; $('#card-close').focus({ preventScroll: true }); }
   function closeCard() { if (card.hidden) return; card.hidden = true; opener?.focus?.({ preventScroll: true }); } $('#card-close').onclick = closeCard;
@@ -127,13 +161,13 @@ void main(){ vec3 c=max(texture2D(tDiffuse,q).rgb,0.)*uExp; vec2 v=q-.5; c*=1.-u
     ['neurobci', 4.28, 4.95, () => wp.copy(robots.pos[3])], ['deepbrain', 4.28, 4.95, () => wp.copy(robots.pos[0])], ['actthink', 4.28, 4.95, () => wp.set(-34, heightAt(-34, 20) + 1.5, 20.5)],
     ['redirection', 5.2, 5.95, () => wp.set(6, 11, ghostM.group.position.z)],
     ['agent', 7.25, 9, () => wp.copy(agent.at)], ['fourd', 7.25, 9, () => frames.planes[(frames.next - 3 + frames.n * 2) % frames.n].getWorldPosition(wp)], ['tothepoint', 7.25, 9, () => wp.set(ghostF.group.position.x + 2, 30, ghostF.group.position.z)],
-  ].map(([id, a, b, at]) => { const el = document.createElement('button'); el.className = 'spot'; el.type = 'button'; el.innerHTML = '<i aria-hidden="true"></i><span></span>'; el.lastChild.textContent = CARDS[id].label; el.onclick = () => openCard(id, el); $('#spots').append(el); return { el, a, b, at, x: 0, y: 0 }; });
+  ].map(([id, a, b, at]) => { const el = document.createElement('button'); el.className = 'spot'; el.type = 'button'; el.innerHTML = '<i aria-hidden="true"></i><span></span>'; el.lastChild.textContent = CARDS[id].label; el.onclick = e => { if (!e.detail || !moved) openCard(id, el); }; $('#spots').append(el); return { el, a, b, at, x: 0, y: 0 }; });
 
   /* ---------- frame ---------- */
   let rate = .55, cs = null, last = performance.now(), t = 0, lapse = 0, flashAt = 3, boot = 0, slow = 0, fast = 0, raises = 0, n = 0, drift = 0, hourNow = 6; const tmp = new T.Vector3(), P = new T.Vector3(), Q = new T.Vector3(), euler = new T.Euler(0, 0, 0, 'YXZ'), motionS = { y: 0, pitch: 0, roll: 0 };
   function step(dt) {
     t += dt; U.uTime.value = t; boot = Math.min(1, boot + dt / 4.5);
-    if (auto && !document.hidden) { const i = Math.min(7, Math.floor(p)); autoY += dt * tops[i][1] / (i === 3 ? 22 : i === 0 ? 17 : 14); if (autoY >= document.documentElement.scrollHeight - innerHeight - 2) stopAuto(); else scrollTo({ top: autoY, behavior: 'instant' }); }
+    if (auto && !document.hidden) { const i = Math.min(7, Math.floor(p)); autoY += dt * tops[i][1] / (i === 3 ? 22 : i === 0 ? 17 : 14); if (autoY >= (touch ? yAt(END) : document.documentElement.scrollHeight - innerHeight) - 2) stopAuto(); else sail(autoY); }
     if (stills !== null) goal = p = +stills;
     const p0 = p; p = damp(p, goal, 5, dt); if (Math.abs(goal - p) > 1.6) p = goal + Math.sign(p - goal) * 1.6; const vp = Math.abs(p - p0) / Math.max(dt, 1e-3);
 
@@ -178,14 +212,16 @@ void main(){ vec3 c=max(texture2D(tDiffuse,q).rgb,0.)*uExp; vec2 v=q-.5; c*=1.-u
 
     /* camera */
     const base = view === 'voyage' ? CAM(p) : VIEWS[view !== 'deck' ? view : g[2] > .5 ? 'deckF' : g[0] > .5 && g[1] < .5 ? 'deckS' : 'deck'], portrait = clamp((1.25 - camera.aspect) / .8);
-    if (!drag.on) { drag.az += drag.vx; drag.vx *= Math.exp(-dt * 4); if (view === 'voyage' && vp > .02) { const r = Math.exp(-dt * vp * 14); drag.az *= r; drag.el *= r; } }
+    if (!drag.on) { drag.az += drag.vx; drag.vx *= Math.exp(-dt * 4); if (view === 'voyage' && vp > .02) { const r = Math.exp(-dt * vp * 14); drag.az *= r; drag.el *= r; drag.px *= r; drag.py *= r; if (touch) drag.z = 1 + (drag.z - 1) * r; } }
     if (drag.az > 540) drag.az -= 360; if (drag.az < -540) drag.az += 360;
-    const goalC = [base[0] + drag.az + (view === 'voyage' ? Math.sin(t * .07) * 3 + future * Math.sin(t * .09) * 5 : 0), clamp(base[1] + drag.el, view === 'deck' ? -14 : .8, 84), base[2] * drag.z * (view === 'deck' ? 1 : 1 + portrait * (view === 'bow' ? .5 : .62 + .72 * env(6.3, 6.62, 7.0, 7.3, p))), base[3], base[4], base[5], base[6] + portrait * 6, view === 'deck' ? 1 : 0, view === 'voyage' ? 1 : 0];
-    if (!cs) cs = goalC.slice(); else { let da = (goalC[0] - cs[0]) % 360; if (view !== 'voyage' || Math.abs(da) > 200) da = ((da + 540) % 360) - 180; const l = drag.on ? 12 : 4; cs[0] += da * (1 - Math.exp(-l * dt)); for (let i = 1; i < cs.length; i++) cs[i] = damp(cs[i], goalC[i], i < 3 ? l : 3.2, dt); }
+    const close = touch && drag.z < .8; root.classList.toggle('close', touch && (close || t - looked < 1.4));
+    const goalC = [base[0] + drag.az + (view === 'voyage' ? Math.sin(t * .07) * 3 + future * Math.sin(t * .09) * 5 : 0), clamp(base[1] + drag.el, view === 'deck' ? -14 : .8, 84), base[2] * drag.z * (view === 'deck' ? 1 : 1 + portrait * (view === 'bow' ? .5 : .62 + .72 * env(6.3, 6.62, 7.0, 7.3, p))), base[3], base[4], base[5], base[6] + portrait * 6, view === 'deck' ? 1 : 0, view === 'voyage' ? (close ? .25 : 1) : 0, drag.px, drag.py];
+    if (!cs) cs = goalC.slice(); else { let da = (goalC[0] - cs[0]) % 360; if (view !== 'voyage' || Math.abs(da) > 200) da = ((da + 540) % 360) - 180; const l = drag.on ? 12 : 4; cs[0] += da * (1 - Math.exp(-l * dt)); for (let i = 1; i < cs.length; i++) cs[i] = damp(cs[i], goalC[i], i < 3 || i > 8 ? l : 3.2, dt); }
     const A = cs[0] * Math.PI / 180, E = cs[1] * Math.PI / 180; Q.set(cs[3], cs[4], cs[5]); P.set(Math.cos(E) * Math.cos(A), Math.sin(E), Math.cos(E) * Math.sin(A)).multiplyScalar(cs[2]).add(Q);
     if (cs[7] > .001) { P.lerp(shipG.localToWorld(tmp.copy(P)), cs[7]); Q.lerp(shipG.localToWorld(tmp.copy(Q)), cs[7]); }
+    if (cs[9] || cs[10]) { tmp.set(Math.sin(A) * cs[9], cs[10], -Math.cos(A) * cs[9]); P.add(tmp); Q.add(tmp); }
     P.y = Math.max(P.y, heightAt(P.x, P.z) + 1.6); camera.position.copy(P); camera.up.set(0, 1, 0); camera.fov = cs[6]; camera.lookAt(Q);
-    const sx = W > 760 ? (embed ? -.08 : -.12) * cs[8] : 0, sy = W > 760 ? (embed ? .03 : .015) : .15 * cs[8]; camera.setViewOffset(W, H, sx * W, sy * H, W, H); camera.updateMatrixWorld(); dome.position.copy(camera.position);
+    const sx = W > 760 ? (embed ? -.08 : -.12) * cs[8] : 0, sy = W > 760 ? (embed ? .03 : .015) : (touch && H < 720 ? .19 : .15) * cs[8]; camera.setViewOffset(W, H, sx * W, sy * H, W, H); camera.updateMatrixWorld(); dome.position.copy(camera.position);
 
     /* light */
     key.color.copy(U.uKeyCol.value); key.intensity = 1.15; key.position.copy(U.uKey.value).multiplyScalar(130).add(tmp.set(0, 14, 0)); key.target.position.set(0, 14, 0);
@@ -199,21 +235,27 @@ void main(){ vec3 c=max(texture2D(tDiffuse,q).rgb,0.)*uExp; vec2 v=q-.5; c*=1.-u
   function draw() { mirror.render(renderer, scene, camera); if (shadowTick++ % 2 === 0) renderer.shadowMap.needsUpdate = true; composer.render(); }
   function overlay() {
     logs.forEach(l => l.el.classList.toggle('on', p >= l.a && p < l.b && view === 'voyage')); const cur = clamp(Math.floor(p + .04), 0, 7);
-    stops.forEach((b, i) => { if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); $('#chart').style.setProperty('--at', clamp((p < 7 ? p : 7) / 7)); root.classList.toggle('started', p > .06);
+    stops.forEach((b, i) => { if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); $('#chart').style.setProperty('--at', toChart(p)); root.classList.toggle('started', p > .06);
     const on = logs.find(l => l.el.classList.contains('on')), box = on && on.el.getBoundingClientRect();
-    for (const s of spots) { let vis = p >= s.a && p < s.b && !jumping; if (vis) { const v = s.at().project(camera); s.x = (v.x * .5 + .5) * W; s.y = (-v.y * .5 + .5) * H; const w = s.el.offsetWidth || 120; vis = v.z < 1 && s.x > 12 && s.x < W - 20 && s.y > (embed ? 52 : 76) && s.y < H - (embed ? 84 : 120); const flip = s.x + w > W - 12; s.el.classList.toggle('flip', flip); const x0 = flip ? s.x - w : s.x; if (vis && box && x0 < box.right + 10 && x0 + w > box.left && s.y > box.top - 24 && s.y < box.bottom + 24) vis = false; s.el.style.transform = `translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px)`; } if (s.vis !== vis) { s.vis = vis; s.el.classList.toggle('on', vis); s.el.tabIndex = vis ? 0 : -1; } }
+    const set = [];   // labels already placed, so on small screens they never cover each other
+    for (const s of spots) { let vis = p >= s.a && p < s.b && !jumping; if (vis) { const v = s.at().project(camera); s.x = (v.x * .5 + .5) * W; s.y = (-v.y * .5 + .5) * H; if (touch && s.x > W - 78 && s.x < W + 10 && s.y > 92 && s.y < 236) s.x = W - 78; const w = s.el.offsetWidth || 120; vis = v.z < 1 && s.x > 12 && s.x < W - 20 && s.y > (embed ? 52 : 76) && s.y < H - (embed ? 84 : 120); let flip = s.x + w > W - 12;
+      if (touch && vis) { const ok = f => (f ? s.x - w + 18 > 4 : s.x + w - 18 < W - 4) && !set.some(q => Math.abs(q.y - s.y) < 30 && (f ? s.x - w + 18 : s.x - 18) < q.b + 4 && (f ? s.x + 18 : s.x + w - 18) > q.a - 4), was = s.el.classList.contains('flip'); const side = [was, !was].find(ok); flip = side ?? flip; s.el.classList.toggle('bare', side === undefined); set.push(side === undefined ? { y: s.y, a: s.x - 12, b: s.x + 12 } : { y: s.y, a: flip ? s.x - w + 18 : s.x - 18, b: flip ? s.x + 18 : s.x + w - 18 }); }
+      s.el.classList.toggle('flip', flip); const x0 = flip ? s.x - w : s.x; if (vis && box && x0 < box.right + 10 && x0 + w > box.left && s.y > box.top - 24 && s.y < box.bottom + 24) vis = false; s.el.style.transform = `translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px)`; } if (s.vis !== vis) { s.vis = vis; s.el.classList.toggle('on', vis); s.el.tabIndex = vis ? 0 : -1; } }
   }
-  let raf = 0, resting = false; if (embed) addEventListener('message', e => { if (e.origin === location.origin && e.source === parent) resting = e.data === 'voyage-rest'; });
+  let raf = 0, resting = false, avg = 0, before = null, capped = false; if (embed) addEventListener('message', e => { if (e.origin === location.origin && e.source === parent) resting = e.data === 'voyage-rest'; });
   function loop(now) {
     raf = requestAnimationFrame(loop); if (resting || window.voyage?.held) { last = now; return; }
     const ms = Math.max(0, now - last);   // the first frame can carry an older timestamp
     last = now; const dt = Math.min(.05, ms / 1000); step(dt); draw(); overlay();
     // trade resolution for smoothness when the machine is struggling
     if (++n > 90 && ms < 250) { if (ms > 24) { slow++; fast = 0; } else { slow = Math.max(0, slow - .5); fast++; }
-      if (slow > 36 && dpr > .75) { dpr = Math.max(.75, dpr * .85); slow = fast = 0; resize(); }
+      avg = avg ? avg + (ms - avg) * .05 : ms;
+      if (phone && slow > 36 && before && avg > before.avg * .9 && dpr < before.dpr * .75) { dpr = before.dpr; capped = true; slow = fast = 0; resize(); }   // a 30 fps limit (Low Power Mode), not a slow phone
+      else if (capped) slow = 0;
+      else if (slow > 36 && dpr > .75) { before ??= { avg, dpr }; dpr = Math.max(.75, dpr * .85); slow = fast = 0; resize(); }
       else if (fast > 420 && dpr < dprMax - .02 && raises < 3) { dpr = Math.min(dprMax, dpr * 1.14); fast = 0; raises++; resize(); } }
   }
-  addEventListener('resize', resize); resize(); const from = +new URLSearchParams(location.search).get('from'); if (from > 0) scrollTo({ top: yAt(Math.min(from, 7.6)), behavior: 'instant' }); goal = p = pAt(scrollY);
+  addEventListener('resize', fit); resize(); const from = +new URLSearchParams(location.search).get('from'); if (from > 0) sail(yAt(Math.min(from, 7.6))); goal = p = pAt(where());
   await load('Casting off', .94);
   if (stills !== null) boot = 1;
   step(.016); clouds.full(COVER(p), drift); 
@@ -224,7 +266,7 @@ void main(){ vec3 c=max(texture2D(tDiffuse,q).rgb,0.)*uExp; vec2 v=q-.5; c*=1.-u
   (async () => { for (const g of later) { try { await renderer.compileAsync(g, camera, scene); } catch { /* compiled when shown */ } } })();
   document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) cancelAnimationFrame(raf); else raf = requestAnimationFrame(loop); });
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); cancelAnimationFrame(raf); root.className = 'static'; });
-  root.classList.add('ready'); if (embed && parent !== window) parent.postMessage('voyage-ready', location.origin); last = performance.now(); raf = requestAnimationFrame(loop);
+  root.classList.add('ready'); if (touch) { const tip = $('#tip'), off = () => tip.classList.add('off'); setTimeout(off, 9000); canvas.addEventListener('pointermove', off, { once: true }); } if (embed && parent !== window) parent.postMessage('voyage-ready', location.origin); last = performance.now(); raf = requestAnimationFrame(loop);
   // development handle, only with ?still
-  if (still) window.voyage = { go, setView, set(x) { scrollTo({ top: yAt(x), behavior: 'instant' }); goal = p = x; cs = null; }, advance(s) { for (let i = 0; i < s * 30; i++) step(1 / 30); clouds.full(COVER(p), drift); draw(); overlay(); }, hour(x) { manual = x; }, held: false, film(x, dt) { rate = 1.55; frames.every = .85; goal = p = x; step(dt); draw(); }, info: () => ({ p, dpr, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }), renderer, scene, camera, T, shot(w = 1600, q = .86) { draw(); const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * canvas.height / canvas.width); c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); } };
+  if (still) window.voyage = { go, setView, set(x) { sail(yAt(x)); goal = p = x; cs = null; }, advance(s) { for (let i = 0; i < s * 30; i++) step(1 / 30); clouds.full(COVER(p), drift); draw(); overlay(); }, hour(x) { manual = x; }, held: false, film(x, dt) { rate = 1.55; frames.every = .85; goal = p = x; step(dt); draw(); }, info: () => ({ p, goal, dpr, drag: { ...drag }, view, auto, close: root.classList.contains('close'), calls: renderer.info.render.calls, tris: renderer.info.render.triangles }), renderer, scene, camera, T, shot(w = 1600, q = .86) { draw(); const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * canvas.height / canvas.width); c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); } };
 }
