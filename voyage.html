@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" class="static">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#142842">
+  <meta name="description" content="The Voyage: Jinhui Ouyang's research as an interactive 3D sea voyage.">
+  <title>The Voyage | Jinhui Ouyang</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23142842'/%3E%3Ctext x='32' y='44' font-family='Georgia' font-size='40' text-anchor='middle' fill='%23ef995b'%3EJ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="static/voyage/voyage.css">
+</head>
+<body>
+  <canvas id="sea" aria-label="Interactive 3D scene of a ship that evolves from sail to steam to a modern vessel to an autonomous future ship, through seas that change with each research topic" role="img"></canvas>
+  <div id="scrim" aria-hidden="true"></div>
+  <div id="spots"></div>
+
+  <header>
+    <a class="wordmark" href="index.html">Jinhui Ouyang<span>.</span></a>
+    <div class="views live-only" role="group" aria-label="Camera">
+      <button type="button" data-view="voyage" aria-pressed="true">Voyage</button>
+      <button type="button" data-view="bow" aria-pressed="false">Bow</button>
+      <button type="button" data-view="deck" aria-pressed="false">Deck</button>
+      <button type="button" data-view="aerial" aria-pressed="false">Aerial</button>
+      <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+      <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="chapter" data-i="0" style="--h:270">
+      <img src="static/voyage/still-0.jpg" alt="A ship taking shape from blueprint lines at first light" loading="lazy">
+      <div class="log intro" data-from="-1" data-to="0.3">
+        <h1>The Voyage</h1>
+        <p class="hint live-only">Scroll to sail. Drag to look around.</p>
+      </div>
+    </section>
+
+    <section class="chapter" data-i="1" style="--h:210">
+      <img src="static/voyage/still-1.jpg" alt="A sailing ship crossing a sea whose currents form a glowing street network" loading="lazy">
+      <div class="log" data-from="1.08" data-to="1.97">
+        <h2>Urban traffic</h2>
+        <p>Graph learning that predicts and generates how a city moves.</p>
+      </div>
+    </section>
+
+    <section class="chapter" data-i="2" style="--h:210">
+      <img src="static/voyage/still-2.jpg" alt="Sunset light through sails covered in drawings and generated fabric patterns" loading="lazy">
+      <div class="log" data-from="2.1" data-to="2.97">
+        <h2>AI co-design</h2>
+        <p>Designers sketch. A generative model answers, across devices.</p>
+      </div>
+    </section>
+
+    <section class="chapter" data-i="3" style="--h:330">
+      <img src="static/voyage/still-3.jpg" alt="Small boats with lanterns lighting a way out of a storm" loading="lazy">
+    </section>
+
+    <section class="chapter" data-i="4" style="--h:230">
+      <img src="static/voyage/still-4.jpg" alt="Night sea drawn as EEG waves, with small robots following a steamship" loading="lazy">
+      <div class="log" data-from="4.14" data-to="4.88">
+        <h2>Brain–robot interaction</h2>
+        <p>Several people guide several robots through EEG.</p>
+      </div>
+    </section>
+
+    <section class="chapter" data-i="5" style="--h:220">
+      <img src="static/voyage/still-5.jpg" alt="A still sea before dawn, with a modern ship and its virtual twin side by side" loading="lazy">
+      <div class="log" data-from="5.18" data-to="5.97">
+        <h2>VR rehabilitation</h2>
+        <p>Virtual hand redirection, paired with motor imagery.</p>
+      </div>
+    </section>
+
+    <section class="chapter" data-i="6" style="--h:220">
+      <img src="static/voyage/still-6.jpg" alt="A modern ship crossing golden prairie grass toward a lighthouse at sunrise" loading="lazy">
+      <div class="log" data-from="6.12" data-to="6.9">
+        <h2>Human–AI interaction</h2>
+        <p>With multimodal sensing and ubiquitous computing.</p>
+      </div>
+    </section>
+
+    <section class="chapter" data-i="7" style="--h:260">
+      <img src="static/voyage/still-7.jpg" alt="A future ship with intelligent wing sails, and video frames turning into a ship made of light" loading="lazy">
+      <div class="log" data-from="7.2" data-to="99">
+        <h2>Human-centered agents, video and 4D generation</h2>
+        <p>From a few frames to a world you can move through.</p>
+        <p class="links"><a href="index.html#publications">Publications</a></p>
+      </div>
+    </section>
+  </main>
+
+  <aside id="card" hidden aria-labelledby="card-title">
+    <button type="button" id="card-close" aria-label="Close note">×</button>
+    <p id="card-kind"></p>
+    <h3 id="card-title"></h3>
+    <p id="card-text"></p>
+    <a id="card-link" hidden></a>
+  </aside>
+
+  <footer class="live-only">
+    <nav id="chart" aria-label="Chapters">
+      <svg id="marker" viewBox="0 0 32 28" aria-hidden="true"><path d="M3 20h26l-4 6H8z"/><path d="M15 2v16H5C9 14 13 9 15 2z"/><path d="M17.5 5c4 3 7 8 7.5 13h-7.5z"/></svg>
+      <ol>
+        <li><button type="button" aria-label="Dawn"></button></li><li><button type="button">Traffic</button></li><li><button type="button">Co-design</button></li><li><button type="button" aria-label="Storm"></button></li><li><button type="button">Brain–robot</button></li><li><button type="button">VR rehab</button></li><li><button type="button">Human–AI</button></li><li><button type="button">Agents</button></li>
+      </ol>
+    </nav>
+    <div class="dials">
+      <button type="button" id="play" aria-pressed="false"><span>Autopilot</span></button>
+      <div class="time">
+        <label for="hour">Time</label>
+        <input id="hour" type="range" min="0" max="24" step="0.05" value="6">
+        <output id="clock" for="hour">06:00</output>
+        <button type="button" id="time-auto" hidden>Follow the voyage</button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="loader"><p>The Voyage</p><div><i id="load-bar"></i></div><span id="load-text" role="status">Charting the sky</span></div>
+  <p id="plain-note" hidden><span></span> <a href="voyage.html?live">Open the 3D voyage</a></p>
+
+  <script type="module">
+    const q = new URLSearchParams(location.search), root = document.documentElement, note = document.getElementById('plain-note');
+    const plain = text => { root.className = 'static'; note.hidden = false; note.firstElementChild.textContent = text; if (q.has('embed') && parent !== window) parent.postMessage('voyage-none', location.origin); };
+    const gl = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
+    if (!gl) { plain('This browser cannot show the 3D version, so here is the voyage in pictures.'); note.lastElementChild.remove(); }
+    else if (matchMedia('(prefers-reduced-motion: reduce)').matches && !q.has('live') || q.has('static')) plain('You are seeing the still version.');
+    else {
+      root.className = q.has('embed') ? 'live embed' : 'live';
+      try { await (await import('./static/voyage/main.js')).start(); }
+      catch (e) { console.error(e); plain('The 3D version could not start, so here is the voyage in pictures.'); }
+    }
+  </script>
+</body>
+</html>

@@ -48,6 +48,21 @@
     figcaption { color:#bfcbd7; font-size:11px; letter-spacing:.2px; display:flex; align-items:center; gap:6px; margin:27px 0 0; }
     svg { width:18px; height:18px; flex-shrink:0; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
     figcaption svg { width:14px; height:14px; color:var(--accent); }
+    .hero-grid { padding-bottom:46px; }
+    .voyage { position:relative; width:min(1100px,calc(100% - 80px)); margin:0 auto 58px; aspect-ratio:1280/510; border-radius:5px; overflow:hidden; background:#0b1626; color:#f7f1e6; }
+    .voyage video, .voyage iframe { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; object-fit:cover; }
+    .voyage video { cursor:pointer; }
+    .voyage iframe { opacity:0; transition:opacity .9s; }
+    .voyage.live iframe { opacity:1; }
+    .voyage-bar { position:absolute; inset:auto 0 0; display:flex; align-items:center; gap:10px; padding:56px 18px 16px; background:linear-gradient(to top,rgba(8,17,31,.62),rgba(8,17,31,0)); pointer-events:none; }
+    .voyage-bar > * { pointer-events:auto; }
+    .voyage-bar button, .voyage-bar a { min-height:40px; display:inline-flex; align-items:center; gap:9px; padding:0 15px; border:1px solid rgba(247,241,230,.55); border-radius:3px; background:rgba(10,20,36,.55); color:inherit; font-family:inherit; font-size:12px; font-weight:650; line-height:1; text-decoration:none; cursor:pointer; transition:background .2s; }
+    .voyage-bar button:hover, .voyage-bar a:hover { background:rgba(10,20,36,.85); }
+    .voyage-bar .go { background:var(--accent); border-color:var(--accent); color:var(--navy); }
+    .voyage-bar .go:hover { background:#f7b383; }
+    .voyage-bar svg { width:12px; height:12px; fill:currentColor; stroke:none; }
+    .voyage [hidden] { display:none; }
+    .voyage.live .voyage-bar { inset:0 auto auto 0; padding:12px 14px; background:none; }
     section { padding-block:53px 55px; scroll-margin-top:0; }
     .section-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:24px; margin-bottom:30px; }
     .section-heading .eyebrow { margin-bottom:7px; font-size:10px; letter-spacing:1.9px; }
@@ -107,7 +122,8 @@
     footer a:hover { color:var(--orange); }
     @media (max-width:900px) {
       .wrap { width:calc(100% - 56px); }
-      .hero-grid { grid-template-columns:minmax(0,1fr) 220px; gap:40px; padding-block:50px; }
+      .hero-grid { grid-template-columns:minmax(0,1fr) 220px; gap:40px; padding-block:50px 40px; }
+      .voyage { width:calc(100% - 56px); }
       .portrait-frame { width:210px; height:250px; }
       .portrait::before { width:208px; height:248px; }
       h1 { font-size:47px; }
@@ -128,7 +144,10 @@
       nav { gap:14px; font-size:10px; }
       nav a { padding-block:5px; }
       html { scroll-padding-top:103px; }
-      .hero-grid { grid-template-columns:1fr; gap:30px; padding-block:33px 40px; }
+      .hero-grid { grid-template-columns:1fr; gap:30px; padding-block:33px 30px; }
+      .voyage { width:calc(100% - 40px); aspect-ratio:4/3; margin-bottom:40px; }
+      .voyage video { object-position:60% 50%; }
+      .voyage-bar { padding:44px 12px 12px; gap:8px; }
       .hero-copy { order:2; }
       .portrait { order:1; width:106px; }
       .portrait-frame { width:96px; height:108px; border-radius:4px; }
@@ -202,6 +221,17 @@
           <div class="portrait-frame"><img src="static/assets/img/jinhui-ouyang-portrait.png" width="1043" height="1288" alt="Jinhui Ouyang by the ocean" fetchpriority="high"></div>
           <figcaption><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg> Urbana-Champaign, Illinois</figcaption>
         </figure>
+      </div>
+      <div class="voyage" id="voyage" role="region" aria-label="The Voyage, an animated ship">
+        <video muted loop playsinline preload="none" poster="static/voyage/loop.jpg" width="1280" height="510" aria-label="A sailing ship crosses changing seas and grows into a steamer, a research vessel and a future ship">
+          <source src="static/voyage/loop.mp4" type="video/mp4">
+        </video>
+        <div class="voyage-bar">
+          <button type="button" id="voyage-toggle"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg><span>Play</span></button>
+          <a class="go" id="voyage-go" href="voyage.html">Explore in 3D</a>
+          <button type="button" id="voyage-back" hidden>Back to video</button>
+          <a id="voyage-full" href="voyage.html" hidden>Full page</a>
+        </div>
       </div>
     </section>
     <section id="research" aria-labelledby="research-title">
@@ -316,6 +346,35 @@
     window.addEventListener('scroll', scheduleNavigation, {passive:true});
     window.addEventListener('resize', scheduleNavigation);
     updateNavigation();
+
+    // The Voyage: a looping film that turns into the live 3D scene on request
+    (() => {
+      const box = document.getElementById('voyage'), film = box.querySelector('video'), toggle = document.getElementById('voyage-toggle'), go = document.getElementById('voyage-go'), back = document.getElementById('voyage-back'), full = document.getElementById('voyage-full');
+      const KEYS = [[0,0],[5,.72],[9,1.6],[12,2.3],[15.5,2.95],[17.5,3.3],[23.5,4.12],[27,4.72],[30,5.2],[33,5.62],[39.5,6.86],[43,7.3],[52,7.6]];
+      const place = () => { const t = (film.currentTime + (film.currentTime ? 1.2 : 0)) % 52; let i = 0; while (i < KEYS.length - 2 && KEYS[i + 1][0] <= t) i++; const [a, x] = KEYS[i], [b, y] = KEYS[i + 1]; return (x + (y - x) * (t - a) / (b - a)).toFixed(2); };
+      let wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData, seen = false, frame = null;
+      const icon = { Play: 'M2 1l9 5-9 5z', Pause: 'M2 1h3v10H2zM7 1h3v10H7z' };
+      const label = () => { const n = film.paused ? 'Play' : 'Pause'; toggle.querySelector('span').textContent = n; toggle.querySelector('path').setAttribute('d', icon[n]); };
+      const sync = () => { if (wanted && seen && !frame) film.play().catch(() => {}); else film.pause(); };
+      film.addEventListener('play', label); film.addEventListener('pause', label);
+      toggle.onclick = () => { wanted = film.paused; seen = true; sync(); };
+      new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); frame?.contentWindow.postMessage(seen ? 'voyage-run' : 'voyage-rest', location.origin); }, { threshold: .15 }).observe(box);
+      function explore(e) {
+        const url = 'voyage.html?live&from=' + place();
+        if (box.clientWidth < 700) { e.preventDefault(); location.href = url; return; }      // small screens get the full page
+        if (e.metaKey || e.ctrlKey) return; e.preventDefault(); if (frame) return;
+        film.pause(); frame = document.createElement('iframe'); frame.title = 'The Voyage, interactive 3D scene'; frame.src = url + '&embed'; film.after(frame);
+        go.textContent = 'Loading 3D…'; toggle.hidden = true;
+      }
+      function leave() { frame?.remove(); frame = null; box.classList.remove('live'); go.textContent = 'Explore in 3D'; go.hidden = toggle.hidden = false; back.hidden = full.hidden = true; wanted = true; sync(); }
+      go.onclick = explore; film.onclick = explore; back.onclick = () => { leave(); toggle.focus({ preventScroll: true }); };
+      addEventListener('message', e => {
+        if (e.origin !== location.origin || !frame || e.source !== frame.contentWindow) return;
+        if (e.data === 'voyage-none') location.href = 'voyage.html';
+        if (e.data === 'voyage-ready') { box.classList.add('live'); go.hidden = true; back.hidden = full.hidden = false; frame.focus({ preventScroll: true }); }
+      });
+      addEventListener('pageshow', e => { if (e.persisted) leave(); });
+    })();
   </script>
 </body>
 </html>
